@@ -1,0 +1,909 @@
+import speech_recognition as sr
+import pyttsx3
+import datetime
+import webbrowser
+import os
+
+jarvis = pyttsx3.init()
+ 
+def konus(metin):
+    jarvis.say(metin)
+    jarvis.runAndWait()
+
+r = sr.Recognizer()
+def main():
+    while True:
+        with sr.Microphone() as source:
+            print("Dinliyorum...")
+            ses = r.listen(source)
+
+        try:
+            komut = r.recognize_google(ses, language="tr-TR").lower()
+            print("Sen:", komut)
+
+            if "saat kaç" in komut:
+                saat = datetime.datetime.now().strftime("%H:%M")
+                cevap = f"Saat {saat}"
+                print(cevap)
+                jarvis.say(cevap)
+                jarvis.runAndWait()
+
+            elif "google aç" in komut:
+                webbrowser.open("https://www.google.com")
+                jarvis.say("Google açılıyor")
+                jarvis.runAndWait()
+
+            elif "not defteri aç" in komut:
+                os.system("notepad")
+                jarvis.say("Not Defteri açılıyor")
+                jarvis.runAndWait()
+
+            elif "çıkış" in komut:
+                jarvis.say("Görüşürüz")
+                jarvis.runAndWait()
+                break
+
+        except Exception as e:
+            print("Hata:", e)
+
+
+if __name__ == "__main__":
+    main()
+{
+  "profil": {
+    "isim": "Furkan",
+    "hitap": "Kaptan"
+  },
+  "notlar": []
+}
+import json
+
+DOSYA = "memory.json"
+
+def yukle():
+    try:
+        with open(DOSYA, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except:
+        return {"profil": {}, "notlar": []}
+
+def kaydet(veri):
+    with open(DOSYA, "w", encoding="utf-8") as f:
+        json.dump(veri, f, ensure_ascii=False, indent=4)
+        from memory import yukle, kaydet
+
+def profil_kaydet(key, value):
+    data = yukle()
+    data["profil"][key] = value
+    kaydet(data)
+
+def profil_getir(key):
+    data = yukle()
+    return data["profil"].get(key, None)
+
+def not_ekle(text):
+    data = yukle()
+    data["notlar"].append(text)
+    kaydet(data)
+
+def notlari_getir():
+    return yukle()["notlar"]
+from tools import *
+from memory_api import *
+
+def is_sistem_komutu(komut):
+
+    # PROFİL ÖĞRENME
+    if "benim adım" in komut:
+        isim = komut.replace("benim adım", "").strip()
+        profil_kaydet("isim", isim)
+        return f"Tamam, adını {isim} olarak kaydettim"
+
+    if "beni ne diye çağır" in komut:
+        hitap = profil_getir("hitap")
+        if hitap:
+            return f"Seni {hitap} diye çağırıyorum"
+        return "Bilmiyorum"
+from ai import ai_cevapla
+
+def is_sistem_komutu(komut):
+
+    if "google aç" in komut:
+        google_ac()
+        return "Google açıldı"
+
+    if "saat kaç" in komut:
+        return saat_soyle()
+
+    return ai_cevapla(komut)
+from voice import dinle, konus
+from brain import is_sistem_komutu
+
+konus("Jarvis aktif")
+
+while True:
+
+    komut = dinle()
+
+    if komut == "":
+        continue
+
+    print("Sen:", komut)
+
+    cevap = is_sistem_komutu(komut)
+
+    konus(cevap)
+from system import *
+from ai import ai_cevapla
+
+def is_sistem_komutu(komut):
+
+    komut = komut.lower()
+
+    if "google aç" in komut:
+        google_ac()
+        return "Google açıldı"
+
+    if "youtube aç" in komut:
+        youtube_ac()
+        return "YouTube açıldı"
+
+    if "not defteri aç" in komut:
+        not_defteri_ac()
+        return "Not defteri açıldı"
+
+    if "saat kaç" in komut:
+        return saat_soyle()
+
+    # ❗ Sistem bilmezse AI'a gider
+    return ai_cevapla(komut)
+import speech_recognition as sr
+import pyttsx3
+
+engine = pyttsx3.init()
+
+def konus(metin):
+    print("Jarvis:", metin)
+    engine.say(metin)
+    engine.runAndWait()
+
+def dinle():
+
+    r = sr.Recognizer()
+
+    with sr.Microphone() as source:
+        print("Dinliyorum...")
+        audio = r.listen(source)
+
+    try:
+        return r.recognize_google(audio, language="tr-TR")
+    except:
+        return ""
+    import webbrowser
+import os
+import datetime
+
+def google_ac():
+    webbrowser.open("https://google.com")
+
+def youtube_ac():
+    webbrowser.open("https://youtube.com")
+
+def not_defteri_ac():
+    os.system("notepad")
+
+def saat_soyle():
+    return datetime.datetime.now().strftime("%H:%M")
+import requests
+
+def ai_cevapla(metin):
+
+    r = requests.post(
+        "http://localhost:11434/api/generate",
+        json={
+            "model": "llama3",
+            "prompt": metin,
+            "stream": False
+        }
+    )
+
+    return r.json()["response"]
+{
+  "profil": {
+    "isim": "Furkan",
+    "hitap": "Kaptan"
+  },
+  "bilgiler": [
+    "Fizik çalışmayı seviyor"
+  ],
+  "notlar": []
+}
+import json
+
+DOSYA = "data/memory.json"
+
+def yukle():
+    try:
+        with open(DOSYA, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except:
+        return {"profil": {}, "bilgiler": [], "notlar": []}
+
+def kaydet(data):
+    with open(DOSYA, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=4)
+from memory import yukle, kaydet
+
+def profil_ayarla(key, value):
+    data = yukle()
+    data["profil"][key] = value
+    kaydet(data)
+
+def profil_getir(key):
+    data = yukle()
+    return data["profil"].get(key)
+
+def bilgi_ekle(text):
+    data = yukle()
+    data["bilgiler"].append(text)
+    kaydet(data)
+
+def bilgiler_getir():
+    return yukle()["bilgiler"]
+from memory_api import *
+from ai import ai_cevapla
+
+def is_sistem_komutu(komut):
+
+    komut = komut.lower()
+
+    # --- PROFİL ÖĞRENME ---
+    if "benim adım" in komut:
+        isim = komut.replace("benim adım", "").strip()
+        profil_ayarla("isim", isim)
+        return f"Tamam, seni {isim} olarak kaydettim"
+
+    if "beni ne diye çağırıyorsun" in komut:
+        return profil_getir("hitap") or "Bilmiyorum"
+
+    # --- BİLGİ KAYDET ---
+    if "bunu hatırla" in komut:
+        bilgi_ekle(komut.replace("bunu hatırla", "").strip())
+        return "Bunu hafızama kaydettim"
+
+    if "hatırladıklarını söyle" in komut:
+        return "\n".join(bilgiler_getir())
+
+    # --- AI FALLBACK ---
+    return ai_cevapla(komut)
+import speech_recognition as sr
+import pyttsx3
+
+engine = pyttsx3.init()
+r = sr.Recognizer()
+
+def konus(text):
+    print("Jarvis:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+def dinle():
+    with sr.Microphone() as source:
+        audio = r.listen(source)
+
+    try:
+        return r.recognize_google(audio, language="tr-TR").lower()
+    except:
+        return ""
+    from voice import dinle, konus
+from brain import is_sistem_komutu
+
+konus("Sistem aktif")
+
+while True:
+
+    text = dinle()
+
+    if text == "":
+        continue
+
+    print("Duyulan:", text)
+
+    # WAKE WORD
+    if "jarvis" in text or "hey jarvis" in text:
+
+        konus("Dinliyorum")
+
+        komut = dinle()
+
+        if komut == "":
+            continue
+
+        cevap = is_sistem_komutu(komut)
+
+        konus(cevap)
+[
+  {
+    "text": "Fizik çalış",
+    "time": "22:00"
+  }
+]
+import json
+import time
+from voice import konus
+
+DOSYA = "data/tasks.json"
+
+def yukle():
+    try:
+        with open(DOSYA, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except:
+        return []
+
+def kaydet(data):
+    with open(DOSYA, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=4, ensure_ascii=False)
+
+def gorev_ekle(text, time_str):
+    data = yukle()
+    data.append({"text": text, "time": time_str})
+    kaydet(data)
+import time
+from tasks import yukle
+from voice import konus
+from datetime import datetime
+
+def task_checker():
+
+    while True:
+
+        now = datetime.now().strftime("%H:%M")
+        tasks = yukle()
+
+        for t in tasks:
+            if t["time"] == now:
+                konus(f"Hatırlatma: {t['text']}")
+
+        time.sleep(30)
+from voice import dinle, konus
+from brain import is_sistem_komutu
+from tasks import task_checker
+import threading
+
+konus("Jarvis aktif")
+
+# Arka plan görev sistemi
+threading.Thread(target=task_checker, daemon=True).start()
+
+while True:
+
+    komut = dinle()
+
+    if komut == "":
+        continue
+
+    if "jarvis" in komut:
+        konus("Dinliyorum")
+        komut = dinle()
+
+        cevap = is_sistem_komutu(komut)
+        konus(cevap)
+import datetime
+
+def log(yazi):
+    with open("logs/jarvis.log", "a", encoding="utf-8") as f:
+        zaman = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        f.write(f"[{zaman}] {yazi}\n")
+from voice import dinle, konus
+from brain import is_sistem_komutu
+from log import log
+import threading
+
+konus("Jarvis stabil mod aktif")
+
+while True:
+
+    try:
+        komut = dinle()
+
+        if komut == "":
+            continue
+
+        log(f"Komut alındı: {komut}")
+
+        if "jarvis" in komut:
+            konus("Dinliyorum")
+            komut = dinle()
+
+            cevap = is_sistem_komutu(komut)
+
+            log(f"Cevap: {cevap}")
+
+            konus(cevap)
+
+    except Exception as e:
+        log(f"HATA: {str(e)}")
+        konus("Bir hata oluştu ama çalışmaya devam ediyorum")
+from fastapi import FastAPI
+from brain import is_sistem_komutu
+
+app = FastAPI()
+
+@app.get("/komut")
+def komut_gonder(q: str):
+
+    cevap = is_sistem_komutu(q)
+
+    return {"cevap": cevap}
+import pyautogui
+
+def ekran_goruntusu_al():
+    img = pyautogui.screenshot()
+    img.save("data/screen.png")
+    return "Ekran görüntüsü alındı"
+from PIL import Image
+import pytesseract
+
+def ekrani_oku():
+    img = Image.open("data/screen.png")
+    text = pytesseract.image_to_string(img, lang="eng+tur")
+    return text
+import cv2
+
+def kamera_gor():
+    cap = cv2.VideoCapture(0)
+
+    ret, frame = cap.read()
+
+    if ret:
+        cv2.imwrite("data/cam.jpg", frame)
+
+    cap.release()
+
+    return "Kamera görüntüsü alındı"
+from ai import ai_cevapla
+from vision import ekran_goruntusu_al, ekrani_oku
+
+def ekran_analiz():
+    ekran_goruntusu_al()
+    text = ekrani_oku()
+
+    return ai_cevapla("Bu ekranda ne var? " + text)
+import speech_recognition as sr
+import pyttsx3
+
+engine = pyttsx3.init()
+
+def speak(text):
+    print("Jarvis:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+def listen():
+    r = sr.Recognizer()
+
+    with sr.Microphone() as source:
+        print("Dinliyorum...")
+        audio = r.listen(source)
+
+    try:
+        return r.recognize_google(audio, language="tr-TR").lower()
+    except:
+        return ""
+    import webbrowser
+import os
+import datetime
+
+def google():
+    webbrowser.open("https://google.com")
+
+def youtube():
+    webbrowser.open("https://youtube.com")
+
+def notepad():
+    os.system("notepad")
+
+def time():
+    return datetime.datetime.now().strftime("%H:%M")
+import requests
+
+def ask_ai(prompt):
+    r = requests.post(
+        "http://localhost:11434/api/generate",
+        json={
+            "model": "llama3",
+            "prompt": prompt,
+            "stream": False
+        }
+    )
+
+    return r.json()["response"]
+import pyautogui
+from PIL import Image
+import pytesseract
+import cv2
+
+def screenshot():
+    img = pyautogui.screenshot()
+    img.save("data/screen.png")
+
+def read_screen():
+    img = Image.open("data/screen.png")
+    return pytesseract.image_to_string(img, lang="eng+tur")
+
+def camera():
+    cap = cv2.VideoCapture(0)
+    ret, frame = cap.read()
+
+    if ret:
+        cv2.imwrite("data/cam.jpg", frame)
+
+    cap.release()
+    from system import *
+from ai import ask_ai
+
+def process(cmd):
+
+    cmd = cmd.lower()
+
+    if "google aç" in cmd:
+        google()
+        return "Google açıldı"
+
+    if "youtube aç" in cmd:
+        youtube()
+        return "YouTube açıldı"
+
+    if "not defteri aç" in cmd:
+        notepad()
+        return "Not defteri açıldı"
+
+    if "saat kaç" in cmd:
+        return time()
+
+    if "ekranı oku" in cmd:
+        from vision import screenshot, read_screen
+        screenshot()
+        return read_screen()
+
+    if "kamera" in cmd:
+        from vision import camera
+        camera()
+        return "Kamera görüntüsü alındı"
+
+    return ask_ai(cmd)
+from voice import listen, speak
+from brain import process
+
+speak("Jarvis aktif")
+
+while True:
+
+    cmd = listen()
+
+    if cmd == "":
+        continue
+
+    print("Sen:", cmd)
+
+    if "jarvis" in cmd:
+        speak("Dinliyorum")
+        cmd = listen()
+
+        response = process(cmd)
+        speak(response)
+        from voice import listen, speak
+from brain import process
+import time
+
+speak("Jarvis başlatıldı")
+
+while True:
+    try:
+        cmd = listen()
+
+        if not cmd:
+            continue
+
+        print("Sen:", cmd)
+
+        if "jarvis" in cmd:
+            speak("Dinliyorum")
+            cmd = listen()
+
+            if not cmd:
+                continue
+
+            response = process(cmd)
+            speak(response)
+
+    except Exception as e:
+        print("Hata:", e)
+        speak("Bir hata oldu ama çalışmaya devam ediyorum")
+
+    time.sleep(0.2)
+    import requests
+
+def ask_ai(prompt):
+    try:
+        r = requests.post(
+            "http://localhost:11434/api/generate",
+            json={
+                "model": "llama3",
+                "prompt": prompt,
+                "stream": False
+            },
+            timeout=20
+        )
+
+        return r.json()["response"]
+
+    except:
+        return "Şu an AI cevap veremiyor."
+from core.router import route
+from voice.voice import listen, speak
+
+def run():
+    speak("Jarvis v2 aktif")
+
+    while True:
+
+        cmd = listen()
+
+        if not cmd:
+            continue
+
+        print("CMD:", cmd)
+
+        response = route(cmd)
+
+        speak(response)
+        from tools.system_tools import *
+from tools.ai_tools import ask_ai
+from tools.vision_tools import *
+
+def route(cmd):
+
+    cmd = cmd.lower()
+
+    # SYSTEM TOOLS
+    if "google aç" in cmd:
+        google()
+        return "Google açıldı"
+
+    if "youtube aç" in cmd:
+        youtube()
+        return "YouTube açıldı"
+
+    if "saat kaç" in cmd:
+        return time()
+
+    if "ekranı oku" in cmd:
+        screenshot()
+        return read_screen()
+
+    if "kamera" in cmd:
+        camera()
+        return "Kamera açıldı"
+
+    # AI FALLBACK
+    return ask_ai(cmd)
+import webbrowser
+import os
+import datetime
+
+def google():
+    webbrowser.open("https://google.com")
+
+def youtube():
+    webbrowser.open("https://youtube.com")
+
+def notepad():
+    os.system("notepad")
+
+def time():
+    return datetime.datetime.now().strftime("%H:%M")
+import pyautogui
+from PIL import Image
+import pytesseract
+import cv2
+
+def screenshot():
+    img = pyautogui.screenshot()
+    img.save("data/screen.png")
+
+def read_screen():
+    img = Image.open("data/screen.png")
+    return pytesseract.image_to_string(img)
+
+def camera():
+    cap = cv2.VideoCapture(0)
+    ret, frame = cap.read()
+
+    if ret:
+        cv2.imwrite("data/cam.jpg", frame)
+
+    cap.release()
+    import requests
+
+def ask_ai(prompt):
+
+    try:
+        r = requests.post(
+            "http://localhost:11434/api/generate",
+            json={
+                "model": "llama3",
+                "prompt": prompt,
+                "stream": False
+            },
+            timeout=20
+        )
+
+        return r.json()["response"]
+
+    except:
+        return "AI şu an cevap veremiyor"
+    import speech_recognition as sr
+import pyttsx3
+
+engine = pyttsx3.init()
+r = sr.Recognizer()
+
+def speak(text):
+    print("Jarvis:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+def listen():
+    with sr.Microphone() as source:
+        audio = r.listen(source)
+
+    try:
+        return r.recognize_google(audio, language="tr-TR").lower()
+    except:
+        return ""
+    from core.engine import run
+
+if __name__ == "__main__":
+    run()
+    import speech_recognition as sr
+import pyttsx3
+
+engine = pyttsx3.init()
+r = sr.Recognizer()
+
+def speak(text):
+    print("Jarvis:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+def listen():
+    with sr.Microphone() as source:
+        print("Dinliyorum...")
+        audio = r.listen(source)
+
+    try:
+        return r.recognize_google(audio, language="tr-TR").lower()
+    except:
+        return ""
+    import webbrowser
+import os
+import datetime
+import pyautogui
+from PIL import Image
+import pytesseract
+import cv2
+
+def google():
+    webbrowser.open("https://google.com")
+    return "Google açıldı"
+
+def youtube():
+    webbrowser.open("https://youtube.com")
+    return "YouTube açıldı"
+
+def notepad():
+    os.system("notepad")
+    return "Not defteri açıldı"
+
+def time():
+    return datetime.datetime.now().strftime("%H:%M")
+
+def screenshot():
+    img = pyautogui.screenshot()
+    img.save("data/screen.png")
+    return "Ekran alındı"
+
+def read_screen():
+    img = Image.open("data/screen.png")
+    return pytesseract.image_to_string(img)
+
+def camera():
+    cap = cv2.VideoCapture(0)
+    ret, frame = cap.read()
+
+    if ret:
+        cv2.imwrite("data/cam.jpg", frame)
+
+    cap.release()
+    return "Kamera görüntüsü alındı"
+import requests
+
+def ask_ai(prompt):
+    try:
+        r = requests.post(
+            "http://localhost:11434/api/generate",
+            json={
+                "model": "llama3",
+                "prompt": prompt,
+                "stream": False
+            },
+            timeout=20
+        )
+
+        return r.json()["response"]
+
+    except:
+        return "AI şu an çalışmıyor"
+    from tools import *
+
+from ai import ask_ai
+
+def process(cmd):
+
+    cmd = cmd.lower()
+
+    if "google aç" in cmd:
+        return google()
+
+    if "youtube aç" in cmd:
+        return youtube()
+
+    if "not defteri aç" in cmd:
+        return notepad()
+
+    if "saat kaç" in cmd:
+        return time()
+
+    if "ekranı oku" in cmd:
+        screenshot()
+        return read_screen()
+
+    if "kamera" in cmd:
+        return camera()
+
+    return ask_ai(cmd)
+from voice import listen, speak
+from brain import process
+
+speak("Jarvis aktif")
+
+while True:
+
+    cmd = listen()
+
+    if not cmd:
+        continue
+
+    print("Sen:", cmd)
+
+    if "jarvis" in cmd:
+
+        speak("Dinliyorum")
+        cmd = listen()
+
+        if not cmd:
+            continue
+
+        response = process(cmd)
+        speak(response)
+from fastapi import FastAPI
+from brain import process
+
+app = FastAPI()
+
+@app.get("/cmd")
+def cmd(q: str):
+    return {"response": process(q)}
+    
